@@ -22,3 +22,40 @@ test('Get All Articles', async ({ request }) => {
   expect(articleResponseJSON.articles.length).toBeLessThanOrEqual(10);
   expect(articleResponseJSON.articlesCount).toEqual(10);
 });
+
+test('Create Article', async ({ request }) => {
+  const tokenResponse = await request.post(
+    'https://conduit-api.bondaracademy.com/api/users/login',
+    {
+      data: { user: { email: 'srinit@att.com', password: 'Palomino123$' } },
+    },
+  );
+  const tokenResponseJSON = await tokenResponse.json();
+  const authToken = 'Token ' + tokenResponseJSON.user.token;
+
+  function generateRandomNumber(min: number, max: number): number {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
+
+  const newArticleResponse = await request.post(
+    'https://conduit-api.bondaracademy.com/api/articles/',
+    {
+      data: {
+        article: {
+          title: articleTitle,
+          description: "It's list about API testing",
+          body: 'This is my first API testing\n',
+          tagList: [],
+        },
+      },
+      headers: {
+        Authorization: authToken,
+      },
+    },
+  );
+  const newArticleResponseJSON = await newArticleResponse.json();
+
+  expect(newArticleResponse.status()).toEqual(201);
+  expect(newArticleResponseJSON.article.title).toEqual(articleTitle);
+});
