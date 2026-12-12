@@ -3,10 +3,14 @@ import { request } from 'node:http';
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 
+const baseURL = process.env.API_BASE_URL;
+function generateRandomNumber(min: number, max: number): number {
+  return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
+
 test('Get Test Tags', async ({ request }) => {
-  const tagsResponse = await request.get(
-    'https://conduit-api.bondaracademy.com/api/tags',
-  );
+  const tagsResponse = await request.get(`${baseURL}/api/tags`);
   const tagsResponseJSON = await tagsResponse.json();
 
   expect(tagsResponse.status()).toEqual(200);
@@ -16,7 +20,7 @@ test('Get Test Tags', async ({ request }) => {
 
 test('Get All Articles', async ({ request }) => {
   const articleResponse = await request.get(
-    'https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0',
+    baseURL + '/api/articles?limit=10&offset=0',
   );
   const articleResponseJSON = await articleResponse.json();
 
@@ -37,51 +41,51 @@ test('Create Article', async ({ request }) => {
   // console.log('Email loaded:', !!process.env.API_EMAIL);
   // console.log('Password loaded:', !!process.env.API_PASSWORD);
 
-  const tokenResponse = await request.post(
-    'https://conduit-api.bondaracademy.com/api/users/login',
-    {
-      data: { user: { email: email, password: password } },
-    },
-  );
+  const tokenResponse = await request.post(`${baseURL}/api/users/login`, {
+    data: { user: { email: email, password: password } },
+  });
   const tokenResponseJSON = await tokenResponse.json();
   const authToken = 'Token ' + tokenResponseJSON.user.token;
 
-  function generateRandomNumber(min: number, max: number): number {
-    return Math.floor(Math.random() * (max - min + 1)) + min;
-  }
-  const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
-
-  const newArticleResponse = await request.post(
-    'https://conduit-api.bondaracademy.com/api/articles/',
-    {
-      data: {
-        article: {
-          title: articleTitle,
-          description: "It's list about API testing",
-          body: 'This is my first API testing\n',
-          tagList: [],
-        },
+  const newArticleResponse = await request.post(`${baseURL}/api/articles/`, {
+    data: {
+      article: {
+        title: articleTitle,
+        description: "It's list about API testing",
+        body: 'This is my first API testing\n',
+        tagList: [],
       },
+    },
+    headers: {
+      Authorization: authToken,
+    },
+  });
+  const newArticleResponseJSON = await newArticleResponse.json();
+
+  expect(newArticleResponse.status()).toEqual(201);
+  expect(newArticleResponseJSON.article.title).toEqual(articleTitle);
+  // Retrieve the created article using slug
+  const slugId = newArticleResponseJSON.article.slug;
+
+  const articleResponse = await request.get(
+    baseURL + `/api/articles/${slugId}`,
+    {
       headers: {
         Authorization: authToken,
       },
     },
   );
-  const newArticleResponseJSON = await newArticleResponse.json();
+  const articleResponseJSON = await articleResponse.json();
+  expect(articleResponse.status()).toEqual(200);
+  expect(articleResponseJSON.article.title).toEqual(articleTitle);
 
-  expect(newArticleResponse.status()).toEqual(201);
-  expect(newArticleResponseJSON.article.title).toEqual(articleTitle);
-
-  // const articleResponse = await request.get(
-  //   'https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0',
-  //   {
-  //     headers: {
-  //       Authorization: authToken,
-  //     },
-  //   },
-  // );
-  // const articleResponseJSON = await articleResponse.json();
-  // expect(articleResponse.status()).toEqual(200);
-  // console.log(articleTitle);
-  // expect(articleResponseJSON.articles.title).toEqual(articleTitle);
+  const deleteArticleResponse = await request.delete(
+    `${baseURL}/api/articles/${slugId}`,
+    {
+      headers: {
+        Authorization: authToken,
+      },
+    },
+  );
+  expect(deleteArticleResponse.status()).toEqual(204);
 });
