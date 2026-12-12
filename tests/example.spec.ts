@@ -1,5 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { request } from 'node:http';
+import { defineConfig, devices } from '@playwright/test';
+import 'dotenv/config';
 
 test('Get Test Tags', async ({ request }) => {
   const tagsResponse = await request.get(
@@ -24,10 +26,21 @@ test('Get All Articles', async ({ request }) => {
 });
 
 test('Create Article', async ({ request }) => {
+  //validate environment varibles
+  const email = process.env.API_EMAIL;
+  const password = process.env.API_PASSWORD;
+
+  if (!email || !password) {
+    throw new Error('API credentials are missing in .env file');
+  }
+
+  // console.log('Email loaded:', !!process.env.API_EMAIL);
+  // console.log('Password loaded:', !!process.env.API_PASSWORD);
+
   const tokenResponse = await request.post(
     'https://conduit-api.bondaracademy.com/api/users/login',
     {
-      data: { user: { email: 'srinit@att.com', password: 'Palomino123$' } },
+      data: { user: { email: email, password: password } },
     },
   );
   const tokenResponseJSON = await tokenResponse.json();
@@ -58,4 +71,17 @@ test('Create Article', async ({ request }) => {
 
   expect(newArticleResponse.status()).toEqual(201);
   expect(newArticleResponseJSON.article.title).toEqual(articleTitle);
+
+  // const articleResponse = await request.get(
+  //   'https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0',
+  //   {
+  //     headers: {
+  //       Authorization: authToken,
+  //     },
+  //   },
+  // );
+  // const articleResponseJSON = await articleResponse.json();
+  // expect(articleResponse.status()).toEqual(200);
+  // console.log(articleTitle);
+  // expect(articleResponseJSON.articles.title).toEqual(articleTitle);
 });
