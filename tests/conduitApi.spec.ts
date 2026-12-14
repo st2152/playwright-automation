@@ -3,10 +3,23 @@ import { request } from 'node:http';
 import { defineConfig, devices } from '@playwright/test';
 import 'dotenv/config';
 
-//validate environment varibles
 const email = process.env.API_EMAIL;
 const password = process.env.API_PASSWORD;
 const baseURL = process.env.API_BASE_URL;
+let authToken: string;
+
+test.beforeAll('run before all', async ({ request }) => {
+  if (!email || !password) {
+    throw new Error('API credentials are missing in .env file');
+  }
+  const tokenResponse = await request.post(`${baseURL}/api/users/login`, {
+    data: { user: { email: email, password: password } },
+  });
+  const tokenResponseJSON = await tokenResponse.json();
+  authToken = 'Token ' + tokenResponseJSON.user.token;
+});
+
+//validate environment varibles
 
 function generateRandomNumber(min: number, max: number): number {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -33,23 +46,7 @@ test('Get All Articles', async ({ request }) => {
 });
 
 test('Create and Delete Article', async ({ request }) => {
-  //validate environment varibles
-  // const email = process.env.API_EMAIL;
-  // const password = process.env.API_PASSWORD;
   const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
-
-  if (!email || !password) {
-    throw new Error('API credentials are missing in .env file');
-  }
-
-  // console.log('Email loaded:', !!process.env.API_EMAIL);
-  // console.log('Password loaded:', !!process.env.API_PASSWORD);
-
-  const tokenResponse = await request.post(`${baseURL}/api/users/login`, {
-    data: { user: { email: email, password: password } },
-  });
-  const tokenResponseJSON = await tokenResponse.json();
-  const authToken = 'Token ' + tokenResponseJSON.user.token;
 
   const newArticleResponse = await request.post(`${baseURL}/api/articles/`, {
     data: {
@@ -95,15 +92,6 @@ test('Create and Delete Article', async ({ request }) => {
 });
 
 test('Create and Update and Delete Article', async ({ request }) => {
-  if (!email || !password) {
-    throw new Error('API credentials are missing in .env file');
-  }
-  //Create Article Request
-  const tokenResponse = await request.post(`${baseURL}/api/users/login`, {
-    data: { user: { email: email, password: password } },
-  });
-  const tokenResponseJSON = await tokenResponse.json();
-  const authToken = 'Token ' + tokenResponseJSON.user.token;
   const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
 
   const newArticleResponse = await request.post(`${baseURL}/api/articles/`, {
