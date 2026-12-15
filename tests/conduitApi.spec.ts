@@ -12,7 +12,7 @@ test.beforeAll('run before all', async ({ request }) => {
   if (!email || !password) {
     throw new Error('API credentials are missing in .env file');
   }
-  const tokenResponse = await request.post(`${baseURL}/api/users/login`, {
+  const tokenResponse = await request.post(`${baseURL}/users/login`, {
     data: { user: { email: email, password: password } },
   });
   const tokenResponseJSON = await tokenResponse.json();
@@ -26,7 +26,7 @@ function generateRandomNumber(min: number, max: number): number {
 }
 
 test('Get Test Tags', async ({ request }) => {
-  const tagsResponse = await request.get(`${baseURL}/api/tags`);
+  const tagsResponse = await request.get(`${baseURL}/tags`);
   const tagsResponseJSON = await tagsResponse.json();
 
   expect(tagsResponse.status()).toEqual(200);
@@ -36,7 +36,7 @@ test('Get Test Tags', async ({ request }) => {
 
 test('Get All Articles', async ({ request }) => {
   const articleResponse = await request.get(
-    baseURL + '/api/articles?limit=10&offset=0',
+    baseURL + '/articles?limit=10&offset=0',
   );
   const articleResponseJSON = await articleResponse.json();
 
@@ -48,7 +48,7 @@ test('Get All Articles', async ({ request }) => {
 test('Create and Delete Article', async ({ request }) => {
   const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
 
-  const newArticleResponse = await request.post(`${baseURL}/api/articles/`, {
+  const newArticleResponse = await request.post(`${baseURL}/articles/`, {
     data: {
       article: {
         title: articleTitle,
@@ -68,20 +68,17 @@ test('Create and Delete Article', async ({ request }) => {
   // Retrieve the created article using slug
   const slugId = newArticleResponseJSON.article.slug;
 
-  const articleResponse = await request.get(
-    baseURL + `/api/articles/${slugId}`,
-    {
-      headers: {
-        Authorization: authToken,
-      },
+  const articleResponse = await request.get(baseURL + `/articles/${slugId}`, {
+    headers: {
+      Authorization: authToken,
     },
-  );
+  });
   const articleResponseJSON = await articleResponse.json();
   expect(articleResponse.status()).toEqual(200);
   expect(articleResponseJSON.article.title).toEqual(articleTitle);
 
   const deleteArticleResponse = await request.delete(
-    `${baseURL}/api/articles/${slugId}`,
+    `${baseURL}/articles/${slugId}`,
     {
       headers: {
         Authorization: authToken,
@@ -94,7 +91,7 @@ test('Create and Delete Article', async ({ request }) => {
 test('Create and Update and Delete Article', async ({ request }) => {
   const articleTitle = `testing${generateRandomNumber(1000, 9999)}`;
 
-  const newArticleResponse = await request.post(`${baseURL}/api/articles/`, {
+  const newArticleResponse = await request.post(`${baseURL}/articles/`, {
     data: {
       article: {
         title: articleTitle,
@@ -115,7 +112,7 @@ test('Create and Update and Delete Article', async ({ request }) => {
   const slugId = newArticleResponseJSON.article.slug;
   //Update Article Request
   const updatedArticleResponse = await request.put(
-    `${baseURL}/api/articles/${slugId}`,
+    `${baseURL}/articles/${slugId}`,
     {
       data: {
         article: {
@@ -140,7 +137,7 @@ test('Create and Update and Delete Article', async ({ request }) => {
   const newSlugId = updatedArticleResponseJSON.article.slug;
   //Article Request Retreive by newSlugId
   const articleResponse = await request.get(
-    baseURL + `/api/articles/${newSlugId}`,
+    baseURL + `/articles/${newSlugId}`,
     {
       headers: {
         Authorization: authToken,
@@ -152,7 +149,7 @@ test('Create and Update and Delete Article', async ({ request }) => {
   expect(articleResponseJSON.article.title).toEqual('updated ' + articleTitle);
   // Delete Article
   const deleteArticleResponse = await request.delete(
-    `${baseURL}/api/articles/${newSlugId}`,
+    `${baseURL}/articles/${newSlugId}`,
     {
       headers: {
         Authorization: authToken,
