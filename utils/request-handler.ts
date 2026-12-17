@@ -1,9 +1,10 @@
 export class RequestHandler {
-  private baseUrl: string;
+  private baseUrl: string = '';
   private apiPath: string = '';
   private queryParams: object = {};
   private apiHeaders: object = {};
   private apiBody: object = {};
+  private defaultBaseUrl: string = `https://conduit-api.bondaracademy.com/api`;
 
   url(url: string) {
     this.baseUrl = url;
@@ -22,7 +23,6 @@ export class RequestHandler {
 
   headers(headres: object) {
     this.apiHeaders = headres;
-    console.log(this.apiHeaders);
     return this;
   }
 
@@ -32,6 +32,10 @@ export class RequestHandler {
   }
 
   getUrl() {
-    const url = new URL(`baseUrl`);
+    const url = new URL(`${this.url ?? this.defaultBaseUrl}${this.apiHeaders}`);
+    for (const [key, value] of Object.entries(this.queryParams)) {
+      url.searchParams.append(key, value);
+    }
+    console.log(url.toString);
   }
 }

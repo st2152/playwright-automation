@@ -19,9 +19,8 @@ test.beforeAll('run before all', async ({ request }) => {
 
 test('Get All Articles', async ({ api }) => {
   api
-    .url('baseURL')
+    //.url(`baseURL`)
     .path('/articles')
     .params({ limit: 10, offset: 0 })
-    .headers({ Authorization: authToken })
-    .body({});
+    .headers({ Authorization: authToken });
 });
