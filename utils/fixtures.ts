@@ -6,8 +6,11 @@ export type TestOptions = {
 };
 
 export const test = base.extend<TestOptions>({
-  api: async ({}, use) => {
-    const requestHandler = new RequestHandler();
+  api: async ({ request }, use) => {
+    const requestHandler = new RequestHandler(request);
+
     await use(requestHandler);
   },
 });
+
+export { expect } from '@playwright/test';
